@@ -2419,5 +2419,339 @@ init();
   if(fine) document.documentElement.classList.add('quill-on'); else q.style.display='none';
 })();
 </script>
+<!-- ========== ลูกเล่นหน้าแชต: รีแอ็กชัน · ส่งดอกไม้ · แมวดำเดินผ่าน ========== -->
+<style id="chat-toys">
+.chat-body .msg{position:relative}
+.msg.has-r{margin-bottom:14px}
+.r-chip{position:absolute;bottom:-14px;right:10px;min-width:30px;height:26px;padding:0 6px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;background:#2b1d20;border:1px solid rgba(217,189,130,.5);animation:rPop .3s cubic-bezier(.2,.9,.3,1.5) both}
+.msg.me .r-chip{right:auto;left:10px}
+@keyframes rPop{from{transform:scale(0)}}
+.chat-body .msg:not(.me){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.r-bar{position:absolute;z-index:6;display:flex;gap:2px;padding:4px 6px;border-radius:26px;background:linear-gradient(#f4ead1,#e6d6b0);box-shadow:0 8px 22px rgba(0,0,0,.5),inset 0 0 0 1px rgba(139,111,51,.6);animation:rPop .2s ease-out both;transform-origin:20% 100%}
+.r-bar button{width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;font-size:23px;line-height:1;cursor:pointer;transition:transform .12s}
+.r-bar button:hover,.r-bar button.on{background:rgba(127,47,61,.18);transform:scale(1.1)}
+.r-tip{flex:none;align-self:flex-start;margin:-4px 0 0 6px;font-family:var(--serif-th);font-size:12px;color:#a08a63}
+.fl-btn{flex:none;width:46px;height:46px;padding:0;border-radius:50%;border:1px solid rgba(217,189,130,.55);background:rgba(127,47,61,.28);font-size:21px;line-height:1;cursor:pointer;transition:opacity .2s}
+.fl-btn:disabled{opacity:.35;cursor:default}
+.fl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:min(46vh,330px);overflow-y:auto}
+.fl-grid button{min-width:0;padding:6px 2px 7px;border:1px solid rgba(123,90,52,.4);border-radius:5px;background:rgba(255,250,235,.6);color:#3b2a20;font-family:var(--serif-th);font-size:11.5px;line-height:1.3;cursor:pointer}
+.fl-grid button:hover,.fl-grid button:active{background:#e3bfb2}
+.fl-grid img{display:block;height:54px;width:auto;max-width:100%;margin:0 auto 3px}
+.chat-body .msg.flw{padding:12px 16px 9px;width:auto;text-align:center;background:linear-gradient(#f4ead1,#e6d6b0);color:#5d2a34;font-size:13px}
+.msg.flw img{display:block;height:112px;width:auto;margin:0 auto 4px}
+.cat-lane{position:absolute;left:0;right:0;bottom:100%;height:74px;overflow:hidden;pointer-events:none;transition:bottom .3s ease-out}
+.cat-w{position:absolute;left:0;bottom:-2px;width:76px;height:56px;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer;will-change:transform;-webkit-tap-highlight-color:transparent}
+.cat-w svg{display:block;width:100%;height:100%;overflow:visible}
+.cat-w .lg{transform-box:fill-box;transform-origin:50% 0;animation:catLeg .56s ease-in-out infinite alternate}
+.cat-w .lg.b{animation-direction:alternate-reverse}
+.cat-w .tl{transform-box:fill-box;transform-origin:100% 100%;animation:catTail 1.3s ease-in-out infinite alternate}
+.cat-w.sit .lg{animation-play-state:paused}
+@keyframes catLeg{from{transform:rotate(-20deg)}to{transform:rotate(20deg)}}
+@keyframes catTail{from{transform:rotate(-7deg)}to{transform:rotate(10deg)}}
+.cat-w span{position:absolute;left:50%;bottom:calc(100% - 6px);transform:translateX(-50%);padding:2px 9px;border-radius:10px;background:#f1e6ca;color:#5d2a34;font-family:var(--serif-th);font-size:12.5px;white-space:nowrap}
+@media (max-width:380px){.chat-bar{gap:6px;padding-left:10px;padding-right:10px}.chat-bar .cb-send{padding:0 14px}.chat-bar input{padding:0 12px}}
+@media (prefers-reduced-motion:reduce){.r-chip,.r-bar,.cat-w *{animation:none!important}}
+</style>
+<script>
+(function chatToys(){
+  var chat=document.getElementById('chat'), body=document.getElementById('chatBody'), bar=document.getElementById('chatAsk'), st=document.getElementById('chatSt');
+  var more=document.getElementById('cbMore'), pop=document.getElementById('cbPop'), box=document.getElementById('cbText');
+  if(!chat||!body||!bar||!more||!pop||!box||window.__chatToys) return; window.__chatToys=1;
+
+  /* ---------- แก้คำพูดได้ตรงนี้ ---------- */
+  /* [อีโมจิ, สถานะใต้ชื่อเธอหลังถูกกด] */
+  var REACT=[['🤍','กำลังอมยิ้มอยู่คนเดียว'],['🌹','เก็บกุหลาบไว้ข้างสมุดแล้ว'],['😂','กำลังกลั้นหัวเราะ'],['😳','แกล้งมองออกไปนอกหน้าต่าง'],['🥀','ดูเศร้าลงเล็กน้อย']];
+  var HERS=['🤍','🌹','😳'];      /* อีโมจิที่เธอกดกลับมา */
+  var HER_CHANCE=.4;            /* โอกาสที่เธอจะกดกลับ 0 ถึง 1 */
+  var FLOWER={
+    'Rose':'กุหลาบหรือคะ... ท่านทราบความหมายของมันดีอยู่แล้วใช่ไหม ข้าจะทำเป็นไม่ทราบก็แล้วกันค่ะ',
+    'Moonflower':'ดอกไม้ที่บานเฉพาะยามค่ำ ท่านช่างเลือกสิ่งที่ต้องรอคอยเสียจริงนะคะ',
+    'Yarrow':'ยาร์โรว์เป็นดอกไม้ของผู้ที่ดูแลบาดแผลให้คนอื่นค่ะ ขอบคุณนะคะ ข้าจะรับไว้อย่างดี',
+    'Lavender':'กลิ่นนี้ทำให้ร้านเงียบลงได้ทั้งบ่ายเลยค่ะ ข้าจะวางไว้ข้างโต๊ะทำงาน',
+    'Chamomile':'คาโมมายล์... ท่านกำลังบอกให้ข้าพักผ่อนหรือคะ ข้าจะลองพิจารณาดูค่ะ',
+    'Forget-me-not':'ดอกนี้ไม่ต้องแปลความหมายเลยนะคะ ข้าจะไม่ลืมค่ะ',
+    'Jasmine':'มะลิให้ความจริงใจที่ไม่เร่งร้อน เหมาะกับท่านดีนะคะ',
+    'Wisteria':'วิสทีเรียใช้เวลานานกว่าจะห้อยเต็มช่อ ท่านคงเป็นคนใจเย็นไม่น้อยเลยค่ะ',
+    'Snowdrop':'ดอกแรกที่กล้าโผล่พ้นหิมะ... ข้าชอบดอกนี้มากค่ะ ท่านรู้ได้อย่างไรคะ',
+    'Marigold':'สีของมันอุ่นเหมือนบ่ายที่แดดตกบนโต๊ะพอดี ขอบคุณนะคะ',
+    'Peony':'พีโอนีบานเต็มที่เพียงไม่กี่วันค่ะ เช่นนั้นข้าจะมองมันบ่อย ๆ หน่อยแล้วกัน',
+    'Foxglove':'ฟอกซ์โกลฟงดงามแต่มีพิษนะคะ ข้าจะถือว่าท่านชมข้าอยู่ก็แล้วกันค่ะ'
+  };
+  var AGAIN='ดอกเดิมอีกแล้วหรือคะ? แจกันของข้าเริ่มจะจำหน้าท่านได้แล้วค่ะ';
+  var MANY='ร้านของข้าขายดอกไม้นะคะ แต่ดูเหมือนท่านกำลังจะทำให้ข้าต้องเปิดร้านที่สองแล้วค่ะ';
+  var MEOW=['เมี้ยว','แง้ว~','...','เมี้ยว?'];
+  var CAT_TYPES='ฟฟฟหกกกด่่่สสวววว';
+  var CAT_REPLY='นั่น... ท่านหรือเจ้าแมวเป็นคนพิมพ์คะ? หากเป็นแมว รบกวนอุ้มมันลงจากแป้นพิมพ์ให้ข้าทีนะคะ';
+  var CAT_FIRST=16, CAT_EVERY=[35,55];   /* วินาที: ครั้งแรก, ระยะห่างครั้งถัดไป */
+  /* ---------- จบส่วนคำพูด ---------- */
+
+  var calm=matchMedia('(prefers-reduced-motion:reduce)').matches, online=st.textContent, busy=false;
+  function alive(){ return !chat.classList.contains('leaving')&&chat.style.display!=='none'; }
+  function end(){ body.scrollTop=body.scrollHeight; }
+  function mine(){ return !more.hidden||!!body.querySelector('.chat-hint'); }   /* ถึงตาผู้เล่น */
+  function buzz(n){ try{ if(navigator.vibrate) navigator.vibrate(n); }catch(e){} }
+  function mood(t){ if(st.textContent!==online) return; st.textContent=t; setTimeout(function(){ if(st.textContent===t) st.textContent=online; },3200); }
+  function bubble(cls){
+    var d=document.createElement('div'), at=body.querySelector('.env,.invite')||body.querySelector('.chat-hint'); d.className=cls;
+    if(at) body.insertBefore(d,at); else body.appendChild(d); end(); return d;
+  }
+  function reply(text,done){
+    busy=true; bar.inert=true; sync(); var t=bubble('msg typing'); t.innerHTML='<i></i><i></i><i></i>'; st.textContent='กำลังพิมพ์…';
+    setTimeout(function(){ st.textContent=online; t.className='msg'; t.textContent=text; busy=false; bar.inert=false; sync(); end(); if(done) done(); },900+Math.min(text.length*14,1000));
+  }
+
+  /* ===== 1. รีแอ็กชัน ===== */
+  var menu=null;
+  function chip(m,e){
+    var c=m.querySelector('.r-chip'); if(c) c.remove(); m.classList.toggle('has-r',!!e);
+    if(e){ c=document.createElement('b'); c.className='r-chip'; c.textContent=e; m.appendChild(c); m.dataset.r=e; } else delete m.dataset.r;
+    if(m===body.lastElementChild) end();
+  }
+  function shut(){ if(menu){ menu.remove(); menu=null; } }
+  function openMenu(m){
+    shut(); buzz(12); menu=document.createElement('div'); menu.className='r-bar'; menu.setAttribute('role','group'); menu.setAttribute('aria-label','ส่งความรู้สึก');
+    REACT.forEach(function(r){
+      var b=document.createElement('button'); b.type='button'; b.textContent=r[0]; b.setAttribute('aria-label','ส่ง '+r[0]); if(m.dataset.r===r[0]) b.className='on';
+      b.addEventListener('click',function(){ var off=m.dataset.r===r[0]; chip(m,off?'':r[0]); if(!off) mood(r[1]); var t=body.querySelector('.r-tip'); if(t) t.remove(); shut(); }); menu.appendChild(b);
+    });
+    chat.appendChild(menu); var a=m.getBoundingClientRect(), c=chat.getBoundingClientRect(), y=a.top-c.top-58; if(y<66) y=Math.min(a.bottom-c.top+6,c.height-130);
+    menu.style.left=Math.max(8,Math.min(a.left-c.left,c.width-menu.offsetWidth-8))+'px'; menu.style.top=y+'px';
+  }
+  function hers(t){ var m=t.closest&&t.closest('.msg'); return m&&!m.classList.contains('me')&&!m.classList.contains('typing')?m:null; }
+  var hold=0, sx=0, sy=0, opened=0;
+  body.addEventListener('pointerdown',function(e){ shut(); var m=hers(e.target); if(!m||e.button) return; sx=e.clientX; sy=e.clientY; clearTimeout(hold); hold=setTimeout(function(){ opened=Date.now(); openMenu(m); },430); });
+  body.addEventListener('pointermove',function(e){ if(Math.hypot(e.clientX-sx,e.clientY-sy)>9) clearTimeout(hold); });
+  ['pointerup','pointercancel'].forEach(function(n){ body.addEventListener(n,function(){ clearTimeout(hold); }); });
+  body.addEventListener('scroll',function(){ clearTimeout(hold); if(Date.now()-opened>250) shut(); },{passive:true});
+  body.addEventListener('contextmenu',function(e){ var m=hers(e.target); if(m){ e.preventDefault(); clearTimeout(hold); if(!menu){ opened=Date.now(); openMenu(m); } } });
+  body.addEventListener('dblclick',function(e){ var m=hers(e.target); if(m){ chip(m,REACT[0][0]); mood(REACT[0][1]); } });
+  bar.addEventListener('pointerdown',shut);
+  /* เธอกดกลับที่ข้อความของผู้เล่นบ้าง */
+  var tipped=false;
+  new MutationObserver(function(ms){
+    ms.forEach(function(r){ r.addedNodes.forEach(function(n){
+      if(n.nodeType!==1||!n.classList.contains('msg')) return;
+      if(n.classList.contains('me')&&!n.dataset.cat&&Math.random()<HER_CHANCE) setTimeout(function(){ if(alive()&&n.isConnected) chip(n,HERS[Math.random()*HERS.length|0]); },1300);
+    }); });
+    sync();
+  }).observe(body,{childList:true});
+  function tip(){ if(!tipped&&!more.hidden){ tipped=true; var f=body.querySelector('.msg:not(.me)'); if(f){ var t=document.createElement('div'); t.className='r-tip'; t.textContent='แตะค้างที่ข้อความ เพื่อส่งความรู้สึก'; f.after(t); end(); } } }
+  new MutationObserver(function(){ tip(); sync(); }).observe(more,{attributes:true,attributeFilter:['hidden']});
+
+  /* ===== 2. ส่งดอกไม้ ===== */
+  var fb=document.createElement('button'), tray=null, sent={}, count=0;
+  fb.type='button'; fb.className='fl-btn'; fb.textContent='💐'; fb.disabled=true; fb.setAttribute('aria-label','ส่งดอกไม้ให้ควีวาห์'); bar.insertBefore(fb,box);
+  function sync(){ fb.disabled=busy||!mine(); if(fb.disabled) closeTray(); }
+  function closeTray(){ if(tray){ tray.remove(); tray=null; body.style.paddingBottom=''; } }
+  function hidePop(){ if(!pop.hidden) more.click(); }
+  function showPop(){ if(!more.hidden&&pop.hidden) more.click(); }
+  fb.addEventListener('click',function(){
+    if(tray){ closeTray(); showPop(); return; }
+    hidePop(); tray=document.createElement('div'); tray.className='cb-pop';
+    tray.innerHTML='<div class="cb-top"><span>เลือกดอกไม้สักดอกให้เธอ</span><button type="button" class="cb-x" aria-label="ปิด">×</button></div><div class="fl-grid"></div>';
+    tray.querySelector('.cb-x').addEventListener('click',function(){ closeTray(); showPop(); });
+    document.querySelectorAll('#flowerGrid .tag').forEach(function(g){
+      var im=g.querySelector('img'), th=g.querySelector('.th'), b=document.createElement('button'), i=new Image(); if(!im) return;
+      b.type='button'; i.src=im.src; i.alt=''; b.append(i,th?th.textContent:g.dataset.id); b.addEventListener('click',function(){ give(g.dataset.id,im.src,th?th.textContent:g.dataset.id); }); tray.querySelector('.fl-grid').appendChild(b);
+    });
+    bar.appendChild(tray); body.style.paddingBottom=tray.offsetHeight+34+'px'; end();
+  });
+  more.addEventListener('click',closeTray); box.addEventListener('focus',closeTray);
+  function give(id,src,th){
+    if(busy||!mine()) return; closeTray(); count++;
+    var m=bubble('msg me flw'), i=new Image(); i.src=src; i.alt=''; i.onload=end; m.append(i,'มอบ'+th+'ให้ 1 ดอก');
+    var t=sent[id]?AGAIN:count===4?MANY:FLOWER[id]||'ขอบคุณนะคะ ข้าจะดูแลมันอย่างดี'; sent[id]=1; reply(t,showPop);
+  }
+
+  /* ===== 3. แมวดำเดินผ่าน ===== */
+  if(!calm){
+    var lane=document.createElement('div'), typed=false, dir=1; lane.className='cat-lane'; bar.insertBefore(lane,bar.firstChild);
+    var SVG='<svg viewBox="0 0 76 56" aria-hidden="true"><g fill="none" stroke="#0d080e" stroke-linecap="round"><path class="tl" d="M17 27C7 26 5 17 9 8" stroke-width="4.4"/><g stroke-width="5"><path class="lg" d="M21 34V52"/><path class="lg b" d="M27 35V52"/><path class="lg b" d="M46 35V52"/><path class="lg" d="M52 34V52"/></g></g><path fill="#0d080e" stroke="#8d7358" stroke-width=".7" d="M15 30C15 22 24 21 34 22C43 23 47 20 53 18L58 30C56 38 49 39 40 38C32 37 27 40 21 39C16 38 15 34 15 30Z"/><path fill="#0d080e" stroke="#8d7358" stroke-width=".7" d="M50 19L50.500 6L57 11H63L69 6L70 19C70 26 65.500 29 60 29C54.500 29 50 26 50 19Z"/><ellipse cx="57.500" cy="18.500" rx="2" ry="2.300" fill="#f0b94a"/><ellipse cx="65" cy="18.500" rx="2" ry="2.300" fill="#f0b94a"/><ellipse cx="57.900" cy="18.500" rx=".6" ry="1.900" fill="#0d080e"/><ellipse cx="65.400" cy="18.500" rx=".6" ry="1.900" fill="#0d080e"/><path d="M60.300 22.500H62.700L61.500 24Z" fill="#c98a92"/><path d="M17 27Q22 21 34 22Q45 23 51 18.500" fill="none" stroke="#c9a06a" stroke-opacity=".5" stroke-width="1"/></svg>';
+    var perch=function(){ var p=tray||(!pop.hidden?pop:null); lane.style.bottom=p?'calc(100% + '+(p.offsetHeight+12)+'px)':'100%'; return p; };
+    var next=function(s){ setTimeout(walk,s*1000); };
+    var walk=function(){
+      if(!alive()) return; if(document.hidden) return next(8);
+      var c=document.createElement('button'), W=lane.clientWidth, p=perch(), a=p?p.offsetLeft:-80, z=p?p.offsetLeft+p.offsetWidth-76:W+4;
+      var go=dir, x=go>0?a:z, stop=0, last=0, age=0, mid=false; dir=-dir;
+      c.type='button'; c.className='cat-w'; c.setAttribute('aria-label','แมวดำ'); c.innerHTML=SVG; lane.appendChild(c);
+      function say(t,ms){ var s=c.querySelector('span')||document.createElement('span'); s.textContent=t; s.style.transform='translateX(-50%) scaleX('+go+')'; c.appendChild(s); stop=ms; c.classList.add('sit'); setTimeout(function(){ s.remove(); },ms); }
+      c.addEventListener('click',function(){ buzz(10); say(MEOW[Math.random()*MEOW.length|0],1500); });
+      requestAnimationFrame(function tick(t){
+        if(!alive()){ c.remove(); return; }
+        var dt=last?Math.min(60,t-last):0; last=t; age+=dt;
+        if(stop>0){ stop-=dt; if(stop<=0) c.classList.remove('sit'); } else x+=go*dt*.052;
+        var k=go>0?(x-a)/(z-a):(z-x)/(z-a); if(perch()&&!p){ p=1; }   /* ป็อปอัปเปิดระหว่างทาง แมวกระโดดขึ้นไปเดินข้างบน */
+        c.style.transform='translateX('+x.toFixed(1)+'px) scaleX('+go+')'; c.style.opacity=Math.min(1,age/350,Math.max(0,(1-k)*9));
+        if(!mid&&k>.5){ mid=true; if(!typed&&mine()&&!busy&&!tray&&!box.value&&document.activeElement!==box) trample(say); }
+        if(k>=1){ c.remove(); next(CAT_EVERY[0]+Math.random()*(CAT_EVERY[1]-CAT_EVERY[0])); } else requestAnimationFrame(tick);
+      });
+    };
+    var trample=function(say){
+      typed=true; busy=true; hidePop(); bar.inert=true; sync(); say('ฟุดฟิด',2600); var n=0;
+      var iv=setInterval(function(){
+        box.value=CAT_TYPES.slice(0,n+=2);
+        if(n>=CAT_TYPES.length){ clearInterval(iv); setTimeout(function(){ box.value=''; if(!alive()) return; var m=document.createElement('div'); m.dataset.cat=1; m.className='msg me'; m.textContent=CAT_TYPES; var at=body.querySelector('.env,.invite')||body.querySelector('.chat-hint'); if(at) body.insertBefore(m,at); else body.appendChild(m); end(); reply(CAT_REPLY,showPop); },500); }
+      },170);
+    };
+    next(CAT_FIRST);
+  }
+  tip(); sync();
+})();
+</script>
+  <!-- ========== ลูกเล่นใบบันทึก: ประทับตราเอง · เขย่าขวด · โน้ตลับด้านหลัง ========== -->
+<style id="record-toys">
+#paperWrap{perspective:none}
+.seal-col{position:relative}
+#paperWrap.unstamped #seal{visibility:hidden}
+.wax-btn{position:absolute;left:50%;top:50%;width:94px;height:94px;margin:-47px 0 0 -47px;padding:0;border:0;border-radius:50%;background:none;color:#8a3442;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.wax-btn svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.wax-btn .ring{fill:rgba(185,99,108,.07);stroke:#8a3442;stroke-opacity:.6;stroke-width:1.4;stroke-dasharray:5 5}
+.wax-btn .fill{fill:none;stroke:#8a3442;stroke-width:4;stroke-linecap:round;stroke-dasharray:277;stroke-dashoffset:277;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .2s}
+.wax-btn.hold .fill{stroke-dashoffset:0;transition:stroke-dashoffset .75s linear}
+.wax-btn small{position:absolute;left:0;right:0;bottom:17px;font-family:var(--serif-th);font-size:11.5px;line-height:1.3;text-align:center}
+.wax-btn .tool{transform:translateY(-9px);transition:transform .75s ease-in}
+.wax-btn .tool{animation:toolBob 2s ease-in-out infinite}
+.wax-btn.hold .tool{animation:none;transform:translateY(-24px)}
+.wax-btn.hit .tool{animation:none;transform:translateY(14px);transition:transform .09s ease-in}
+.wax-btn.hit small,.wax-btn.hit .ring,.wax-btn.hit .fill{opacity:0}
+.wax-btn.off{opacity:0;transition:opacity .3s .12s;pointer-events:none}
+.wax-btn:focus-visible{outline:2px solid #7f2f3d;outline-offset:3px}
+@keyframes toolBob{0%,100%{transform:translateY(-9px)}50%{transform:translateY(-14px)}}
+.ink-dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2px;border-radius:50%;background:#8a3442;pointer-events:none}
+#paper .btl.a-bottle{touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#paper .btl.a-bottle:active{cursor:grabbing}
+#paper .btl.a-bottle img{-webkit-user-drag:none;pointer-events:none}
+.b-glint{position:absolute;pointer-events:none;width:10px;height:10px;margin:-5px;background:currentColor;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.b-say{position:absolute;z-index:5;max-width:230px;padding:8px 13px;border-radius:13px 13px 13px 3px;background:#3a2523;color:#f6e8c4;font-family:var(--serif-th);font-size:13px;line-height:1.55;box-shadow:0 6px 16px rgba(0,0,0,.35);pointer-events:none;animation:bSay .25s ease-out both}
+@keyframes bSay{from{opacity:0;transform:translateY(6px)}}
+.flip-row{display:flex;justify-content:center;margin:12px 0 0}
+.flip-row[hidden]{display:none!important}
+.flip-btn{min-height:44px;padding:8px 20px;border:1px dashed rgba(241,230,202,.6);border-radius:22px;background:rgba(30,20,16,.4);color:#f1e6ca;font-family:var(--serif-th);font-size:14px;cursor:pointer}
+.flip-btn:hover{background:rgba(127,47,61,.7)}
+.rec-back{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;justify-content:center;padding:48px 34px;border-radius:2px;color:#4b3227;cursor:pointer;overflow:auto;background:radial-gradient(ellipse at 80% 14%,rgba(150,105,50,.2),transparent 45%),radial-gradient(ellipse at 10% 92%,rgba(150,105,50,.26),transparent 52%),linear-gradient(#e6d8b4,#dccb9f)}
+.rec-back[hidden]{display:none!important}
+.rec-back::before{content:"";position:absolute;inset:14px;border:1px solid rgba(123,90,52,.35);pointer-events:none}
+.rec-back p{max-width:420px;width:100%;margin:0 auto;font-family:'Mali',var(--serif-th);font-size:17px;line-height:2;white-space:pre-line;text-wrap:pretty}
+.rec-back .to{margin-bottom:12px;color:#7f2f3d}
+.rec-back .by{margin-top:20px;text-align:right;font-family:'Pinyon Script',cursive;font-size:30px;line-height:1.2}
+.rec-back .ps{margin-top:20px;font-size:13px;line-height:1.7;opacity:.75}
+@media (min-width:1000px){#result .flip-row{grid-column:1;grid-row:5}}
+@media (prefers-reduced-motion:reduce){.wax-btn .tool{animation:none}}
+</style>
+<script>
+(function recordToys(){
+  var $=function(i){ return document.getElementById(i); }, wrap=$('paperWrap'), paper=$('paper'), seal=$('seal'), ref=$('f-recno'), title=$('r-title'), bottle=$('bottle'), save=$('btnImage'), result=$('result');
+  if(!wrap||!paper||!seal||!ref||!title||!bottle||!result||window.__recToys) return; window.__recToys=1;
+
+  /* ---------- แก้คำพูดได้ตรงนี้ ---------- */
+  /* โน้ตลับด้านหลัง แยกตามชื่อผลลัพธ์  ({n} = ชื่อผู้เล่น)  ชื่อภาษาอังกฤษต้องตรงกับในใบ */
+  var NOTE={
+    'The Last Promise':'ข้าเคยให้คำมั่นไว้กับคนผู้หนึ่งเช่นกันค่ะ เขาคงลืมไปแล้ว\nแต่ข้ายังรดน้ำกุหลาบต้นนั้นอยู่ทุกเช้า',
+    'The Quiet Hour':'ตอนที่ท่านสกัดขวดนี้ ร้านเงียบมากจนได้ยินเสียงนาฬิกา\nข้าไม่ได้พูดอะไร เพราะกลัวจะทำให้ช่วงเวลานั้นตกใจหนีไปค่ะ',
+    'The Unsent Letter':'ในลิ้นชักชั้นล่างสุดของข้า มีจดหมายอยู่ฉบับหนึ่ง\nข้าจ่าหน้าซองไว้แล้ว ขาดเพียงความกล้าเท่านั้นค่ะ',
+    'The Winter Garden':'หลังร้านมีแปลงดินที่ดูว่างเปล่าอยู่แปลงหนึ่ง\nใครถามข้าก็บอกว่าไม่มีอะไร แต่กับท่าน... รอดูอีกหน่อยนะคะ',
+    'The Honeyed Afternoon':'วันนี้ข้าชงชาไว้สองถ้วยค่ะ\nถ้วยที่สองข้าบอกตัวเองว่าชงเผื่อแมว',
+    'The Midnight Archive':'ห้องหลังร้านมีประตูอีกบานที่ข้าไม่ได้พูดถึง\nหากท่านสังเกตเห็นแล้ว รบกวนทำเป็นไม่เห็นไปก่อนนะคะ',
+    'The Slow Thaw':'ข้าใช้เวลาสามฤดูหนาว กว่าจะยกโทษให้ตัวเองเรื่องหนึ่งได้\nท่านไม่ต้องรีบหรอกค่ะ',
+    'The Honest Thorn':'นิ้วของข้ามีรอยหนามอยู่เต็มไปหมด\nแปลกนะคะ ที่ข้าจำได้ว่าแต่ละรอยมาจากดอกไหน',
+    'The Faint Perfume of Home':'ข้าจำบ้านหลังเก่าไม่ค่อยได้แล้วค่ะ\nแต่พอเปิดขวดนี้ ข้ากลับรู้ว่าประตูอยู่ทางไหน',
+    'The Borrowed Spring':'ดอกไม้บางดอกในร้านนี้ ไม่ควรบานในฤดูนี้เลยค่ะ\nข้าเพียงแต่ขอยืมมา และตั้งใจว่าจะคืนให้ครบทุกดอก',
+    'The Third Window':'ร้านนี้มีหน้าต่างสองข้างประตูใช่ไหมคะ\nคืนที่เงียบพอ ลองนับดูใหม่อีกครั้งนะคะ',
+    'The Slow Bloom':'ข้าปลูกต้นหนึ่งไว้เจ็ดปีโดยที่มันไม่เคยออกดอกเลย\nเมื่อเช้านี้ ข้าเห็นดอกตูมแรกของมันค่ะ',
+    'What Should Not Bloom':'ข้าเคยผสมสูตรนี้มาก่อน... ครั้งหนึ่ง\nแล้วฉีกหน้านั้นออกจากสมุดเอง\nโปรดอย่าบอกใครว่าท่านทำมันสำเร็จนะคะ'
+  };
+  var PS='ป.ล. ด้านนี้จะไม่ติดไปในรูปที่ท่านบันทึกค่ะ ถือเสียว่าเป็นเรื่องระหว่างเรา';
+  var SHAKE=['เบามือหน่อยนะคะ มันเพิ่งตกตะกอนเอง','ท่านเขย่ามันเหมือนแมวของข้าเลยค่ะ','ขวดใบก่อนหน้านี้ก็จากไปด้วยวิธีนี้แหละค่ะ'];
+  /* ---------- จบส่วนคำพูด ---------- */
+
+  var calm=matchMedia('(prefers-reduced-motion:reduce)').matches, KEY='florencia-stamped', mem=[];
+  try{ mem=JSON.parse(localStorage.getItem(KEY))||[]; }catch(e){}
+  function keep(k){ if(mem.indexOf(k)<0) mem.push(k); mem=mem.slice(-60); try{ localStorage.setItem(KEY,JSON.stringify(mem)); }catch(e){} }
+  function buzz(n){ try{ if(navigator.vibrate) navigator.vibrate(n); }catch(e){} }
+
+  /* ===== 1. ประทับตรา ===== */
+  var col=seal.parentNode, btn=null, cur='';
+  function sync(){
+    var k=ref.textContent.trim(); if(!k||k===cur) return; cur=k; back.hidden=true; label(); seal.style.animation=''; if(bx) bx.style.animation='';
+    if(btn){ btn.remove(); btn=null; }
+    if(mem.indexOf(k)>=0){ wrap.classList.remove('unstamped'); row.hidden=false; } else { wrap.classList.add('unstamped'); row.hidden=true; place(); }
+  }
+  function place(){
+    var b=btn=document.createElement('button'), T=0; b.type='button'; b.className='wax-btn'; b.setAttribute('aria-label','แตะค้างเพื่อประทับตรา');
+    b.innerHTML='<svg viewBox="0 0 94 94" aria-hidden="true"><circle class="ring" cx="47" cy="47" r="44"/><circle class="fill" cx="47" cy="47" r="44"/><g class="tool"><path d="M41 22Q39 13 47 12Q55 13 53 22Q51 30 52 36H42Q43 30 41 22Z" fill="#7a4a2c" stroke="#43301f" stroke-width="1.300"/><path d="M44.500 16Q43 22 45 30" fill="none" stroke="#d8a878" stroke-width="1.300" stroke-linecap="round"/><rect x="35" y="36" width="24" height="5" rx="1.500" fill="#b5934c" stroke="#43301f" stroke-width="1.200"/><path d="M32 41H62V46H32Z" fill="#8a3442" stroke="#43301f" stroke-width="1.200"/></g></svg><small>แตะค้าง<br>เพื่อประทับ</small>';
+    function down(){ if(T||b.classList.contains('hit')) return; b.classList.add('hold'); buzz(8); T=setTimeout(function(){ T=0; stamp(); },760); }
+    function up(){ clearTimeout(T); T=0; b.classList.remove('hold'); }
+    b.addEventListener('pointerdown',function(e){ if(!e.button) down(); });
+    ['pointerup','pointercancel','pointerleave'].forEach(function(n){ b.addEventListener(n,up); });
+    b.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+    b.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ')&&!e.repeat){ e.preventDefault(); down(); } });
+    b.addEventListener('keyup',up); col.appendChild(b);
+  }
+  function finish(){ keep(cur); seal.style.animation='none'; wrap.classList.remove('unstamped'); row.hidden=false; }
+  function stamp(){
+    var b=btn; if(!b) return; btn=null; b.classList.remove('hold'); b.classList.add('hit');
+    setTimeout(function(){
+      finish(); buzz([45,30,18]); setTimeout(function(){ b.classList.add('off'); },120); setTimeout(function(){ b.remove(); },700);
+      if(calm||!wrap.animate) return;
+      wrap.animate([{transform:'none'},{transform:'translate(1px,5px) rotate(.25deg)'},{transform:'translate(-1px,-2px) rotate(-.12deg)'},{transform:'none'}],{duration:300,easing:'ease-out'});
+      for(var i=0;i<11;i++){ var d=document.createElement('i'), a=i/11*6.283+Math.random()*.4, r=52+Math.random()*26; d.className='ink-dot'; col.appendChild(d);
+        d.animate([{transform:'translate('+Math.cos(a)*38+'px,'+Math.sin(a)*38+'px) scale('+(.5+Math.random())+')',opacity:.9},{transform:'translate('+Math.cos(a)*r+'px,'+Math.sin(a)*r+'px) scale(.2)',opacity:0}],{duration:420+Math.random()*260,easing:'ease-out'}).onfinish=(function(n){ return function(){ n.remove(); }; })(d); }
+    },95);
+  }
+
+  /* ===== 2. เขย่าขวด ===== */
+  var bx=paper.querySelector('.btl.a-bottle'), liq=bottle.querySelector('path[fill="url(#liq)"]'), top=liq&&liq.nextElementSibling, d0=liq&&liq.getAttribute('d'), d1=top&&top.getAttribute('d');
+  var ang=0, av=0, sl=0, sv=0, foam=0, drag=null, run=false, last=0, hits=0, saidAt=0, line=0;
+  function rest(){ run=false; drag=null; ang=av=sl=sv=foam=hits=0; bx.style.transform=''; if(liq){ liq.setAttribute('d',d0); if(top) top.setAttribute('d',d1); } bx.querySelectorAll('.b-glint').forEach(function(n){ n.remove(); }); }
+  function kick(){ if(!run){ run=true; last=0; requestAnimationFrame(tick); } }
+  function tick(t){
+    if(!run) return; var dt=last?Math.min(.034,(t-last)/1000):.016; last=t;
+    var want=drag?Math.max(-24,Math.min(24,drag.dx*.22)):0, acc=(want-ang)*(drag?420:190)-av*(drag?26:7.5);
+    av+=acc*dt; ang+=av*dt; sv+=(-sl*130-sv*2.6-av*9)*dt; sl+=sv*dt; sl=Math.max(-26,Math.min(26,sl)); foam=Math.max(0,foam-dt*.8);
+    bx.style.transformOrigin='50% 92%'; bx.style.transform='rotate('+ang.toFixed(2)+'deg)';
+    if(liq){ var w=Math.sin(t/70)*Math.min(7,Math.abs(sv)*.03), n=function(v){ return v.toFixed(1); };
+      liq.setAttribute('d','M32 '+n(145-sl)+'Q74 '+n(137-sl*.5+w)+' 110 145T188 '+n(145+sl)+'V235H32Z'); if(top) top.setAttribute('d','M46 '+n(146-sl*.82)+'Q110 '+n(155+w)+' 174 '+n(146+sl*.82)); }
+    if(foam>.15&&Math.random()<foam*.4) glint();
+    if(!drag&&Math.abs(ang)<.1&&Math.abs(av)<1&&Math.abs(sl)<.25&&Math.abs(sv)<2) rest(); else requestAnimationFrame(tick);
+  }
+  function glint(){
+    if(calm||!bx.animate||bx.querySelectorAll('.b-glint').length>14) return; var s=document.createElement('i'), a=$('liqA'); s.className='b-glint'; s.style.color=Math.random()<.4?'#e3b45f':(a&&a.getAttribute('stop-color'))||'#c9908f';
+    s.style.left=42+Math.random()*16+'%'; s.style.top='6%'; bx.appendChild(s); var x=(Math.random()-.5)*90;
+    s.animate([{transform:'translate(0,8px) scale(.2)',opacity:0},{opacity:1,offset:.25},{transform:'translate('+x+'px,-'+(34+Math.random()*44)+'px) scale('+(.7+Math.random()*.7)+') rotate(120deg)',opacity:0}],{duration:1000+Math.random()*700,easing:'ease-out'}).onfinish=function(){ s.remove(); };
+  }
+  function shaken(){
+    foam=Math.min(1,foam+.45); buzz(10); hits++; if(hits<4||Date.now()-saidAt<7000) return; hits=0; saidAt=Date.now();
+    var q=document.createElement('div'), r=bx.getBoundingClientRect(), p=wrap.getBoundingClientRect(); q.className='b-say'; q.textContent=SHAKE[line++%SHAKE.length]; wrap.appendChild(q);
+    q.style.left=Math.max(10,r.left-p.left)+'px'; q.style.top=Math.max(8,r.top-p.top-q.offsetHeight-8)+'px'; setTimeout(function(){ q.remove(); },3200);
+  }
+  if(bx){
+    bx.addEventListener('pointerdown',function(e){ if(e.button) return; bx.style.animation='none'; drag={x:e.clientX,dx:0,dir:0,far:0}; try{ bx.setPointerCapture(e.pointerId); }catch(x){} kick(); });
+    bx.addEventListener('pointermove',function(e){ if(!drag) return; var o=drag.dx; drag.dx=e.clientX-drag.x; drag.far=Math.max(drag.far,Math.abs(drag.dx)); var s=Math.sign(drag.dx-o); if(Math.abs(drag.dx-o)>2&&s!==drag.dir){ if(drag.dir) shaken(); drag.dir=s; } });
+    var off=function(e){ if(!drag) return; var tap=drag.far<6; drag=null; if(tap&&e.type==='pointerup'){ av+=Math.random()<.5?-230:230; shaken(); } };
+    ['pointerup','pointercancel'].forEach(function(n){ bx.addEventListener(n,off); });
+  }
+
+  /* ===== 3. โน้ตลับด้านหลัง ===== */
+  var back=document.createElement('div'), row=document.createElement('div'), fb=document.createElement('button'), turning=false;
+  back.className='rec-back'; back.hidden=true; back.innerHTML='<p class="to"></p><p class="tx"></p><p class="by">Caoimhe</p><p class="ps"></p>'; wrap.appendChild(back);
+  row.className='flip-row'; row.hidden=true; fb.type='button'; fb.className='flip-btn'; row.appendChild(fb); wrap.after(row); label();
+  function label(){ fb.textContent=back.hidden?'เหมือนมีบางอย่างเขียนอยู่ด้านหลัง · พลิกดู':'พลิกกลับด้านหน้า'; }
+  function write(){
+    var n=''; try{ n=window.__shopName?window.__shopName.get():''; }catch(e){} n=n||'ท่าน';
+    back.querySelector('.to').textContent='ถึง '+n; back.querySelector('.tx').textContent=(NOTE[title.textContent.trim()]||'ขอบคุณที่แวะมานะคะ ประตูร้านยังเปิดรอท่านเสมอ').replace(/\{n\}/g,n); back.querySelector('.ps').textContent=PS;
+  }
+  function flip(){
+    if(turning) return; var sw=function(){ back.hidden=!back.hidden; if(!back.hidden) write(); label(); };
+    var r=wrap.getBoundingClientRect(); if(r.top<-80||r.top>innerHeight*.5) wrap.scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});
+    if(calm||!wrap.animate){ sw(); return; } turning=true;
+    wrap.animate([{transform:'scaleX(1)'},{transform:'scaleX(0) skewY(3deg)'}],{duration:260,easing:'ease-in'}).onfinish=function(){ sw(); wrap.animate([{transform:'scaleX(0) skewY(-3deg)'},{transform:'scaleX(1)'}],{duration:320,easing:'ease-out'}).onfinish=function(){ turning=false; }; };
+  }
+  fb.addEventListener('click',flip); back.addEventListener('click',flip);
+
+  /* ก่อนเซฟรูป: คืนทุกอย่างเข้าที่ ถ้ายังไม่ประทับตราก็ประทับให้ */
+  if(save) save.addEventListener('click',function(){ rest(); back.hidden=true; label(); if(btn){ btn.remove(); btn=null; finish(); } col.querySelectorAll('.wax-btn,.ink-dot').forEach(function(n){ n.remove(); }); },true);
+  new MutationObserver(sync).observe(ref,{childList:true,characterData:true,subtree:true}); sync();
+})();
+</script>
 </body>
 </html>
