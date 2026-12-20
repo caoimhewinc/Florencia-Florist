@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>
-/* ฟอนต์: ลอง Google Fonts ก่อน ถ้าหน้าที่เปิดอยู่บล็อกหรือโหลดไม่ขึ้น ดึงฟอนต์ตัวเดียวกันจาก jsDelivr แทน */
+  
 window.__fonts=(function(){
   var G='https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=IM+Fell+Double+Pica:ital@0;1&family=Mali:ital,wght@0,300;0,400;1,300;1,400&family=Mrs+Saint+Delafield&family=Noto+Serif+Thai:wght@300;400;500;600&family=Pinyon+Script&family=Square+Peg&display=swap', D=document, TH=['Noto Serif Thai','Mali','Charmonman','Srisakdi','Charm','Sriracha','Itim','Thasadith','Kodchasan'], done={};
   var BASE=[['Cormorant Garamond','400','500','600','400i','500i'],['IM Fell English','400','400i'],['IM Fell English SC','400'],['IM Fell Double Pica','400','400i'],['Mali','300','400','300i','400i'],['Mrs Saint Delafield','400'],['Noto Serif Thai','300','400','500','600'],['Pinyon Script','400'],['Square Peg','400']];
@@ -758,7 +758,7 @@ button{font:inherit;color:inherit}
 .herbal .h-addr{margin-top:1px}
 .herbal .h-title{margin-top:7px;padding:3px 16px 4px;font-size:18px}
 #paper .rule{margin:8px 0 6px}#paper .rule img{width:180px}
-.herbal .r-title{margin:2px 0 0;font-size:clamp(23px,6.8vw,32px)}
+.herbal .r-title{margin:16px 0 0;font-size:clamp(23px,6.8vw,32px)} @media (max-width:480px){#f-recno{display:block}}
 .herbal .r-thai{font-size:clamp(15px,4.3vw,18px);line-height:1.35}
 .herbal .flyer-grid{grid-template-columns:39% 1fr;margin-top:6px}
 .herbal .flyer-bottle-col,.herbal .flyer-info-col{padding-top:0;padding-bottom:0}
@@ -988,8 +988,6 @@ body:has(#garden.active){padding:0}
           <p class="h-addr">221B, Carter Street, St. Winchester Mews, Anclona 9¾ Quarter, Fortuna Imperia, 8782-28</p>
           <p class="h-title">Extraction Record</p>
         </header>
-        <div class="rule"></div>
-
         <section class="a-title">
           <h1 class="r-title" id="r-title"></h1>
           <p class="r-thai" id="r-thai"></p>
@@ -1138,7 +1136,7 @@ body:has(#garden.active){padding:0}
 
     <section class="sign-panel tint-panel" aria-label="เลือกสีน้ำยาในขวด">
       <h3>Tint the Essence<em>สีน้ำยาจากการสกัดดอกไม้</em></h3>
-      <div class="tp-line"><div id="lpRow" class="tp-row" role="radiogroup" aria-label="สีจากระเบียน 12 ใบ"></div><button type="button" id="lpCustomToggle" class="tp-own" aria-haspopup="dialog" aria-expanded="false"><i></i>เลือกสีผลการสกัดเอง</button></div>
+      <div class="tp-line"><div id="lpRow" class="tp-row" role="radiogroup" aria-label="สีจากระเบียน 12 ใบ"></div><button type="button" id="lpCustomToggle" class="tp-own" aria-haspopup="dialog" aria-expanded="false"><i></i>เลือกสี</button></div>
       <p id="lpCap" class="tp-cap" aria-live="polite"></p>
     </section>
 
