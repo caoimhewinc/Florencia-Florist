@@ -1118,7 +1118,7 @@ body:has(#garden.active){padding:0}
    CONFIG
    ========================================================= */
 const STORE_KEY = 'wildflowerHouse.extractionRecord.v1';
-const DEFAULT_EXPERIMENTER = 'Kwida';           // เปลี่ยนชื่อเริ่มต้นได้ตรงนี้
+const DEFAULT_EXPERIMENTER = 'กรุณาลงนามของทาน';           // เปลี่ยนชื่อเริ่มต้นได้ตรงนี้
 const DEFAULT_SIG_FONT='Square Peg';
 
 /* =========================================================
@@ -1168,9 +1168,9 @@ const T = (en,th)=>({en,th});
 /* ผลลัพธ์: flowers + method = สูตรที่ตรงที่สุด · liquid = สีน้ำยาในขวด [อ่อน, เข้ม]
    ใบผลลัพธ์แสดง Core ของดอกไม้ที่ผู้เล่นเลือกจริง ยกเว้นใบที่กำหนด traits เอง */
 const RESULTS = [
- {recordNo:'001',essence:'VOT',title:'Votary',thaiTitle:'ผู้ศรัทธา',
+ {recordNo:'001',essence:'VOT',title:'Votary',thaiTitle:'	ผู้มอบตนแก่ศรัทธา',
   flowers:['Rose','Myrtle','Jasmine'],method:'Enfleurage',liquid:['#d9979e','#a24f5c']},
- {recordNo:'002',essence:'QTD',title:'Quietude',thaiTitle:'สภาวะแห่งความสงบ',
+ {recordNo:'002',essence:'QTD',title:'Quietude',thaiTitle:'ความสงัดอันสงบ',
   flowers:['Gardenia','Jasmine','Snowdrop'],method:'Infusion',liquid:['#e0cf94','#b79b52']},
  {recordNo:'003',essence:'UNT',title:'The Unuttered',thaiTitle:'วาจาซึ่งไม่เคยบอกกล่าว',
   flowers:['Columbine','Jasmine','Foxglove'],method:'Maceration',liquid:['#cbb7d3','#8d6f9a']},
@@ -1193,9 +1193,9 @@ const RESULTS = [
  {recordNo:'012',essence:'RNS',title:'Renascence',thaiTitle:'การแปรเปลี่ยนสู่สิ่งใหม่',
   flowers:['Daffodil','Snowdrop','Cutter Flower'],method:'Infusion',liquid:['#e2b4bf','#b97a8c']},
  /* สูตรลับ ไม่อยู่ในทะเบียน ใช้ดอกไม้ 3 ชนิดนี้กับวิธีสกัดใดก็ได้ */
- {recordNo:'013',essence:'VEIL',secret:true,title:'What Should Not Bloom',thaiTitle:'สิ่งที่ไม่ควรผลิบาน',
+ {recordNo:'013',essence:'VEIL',secret:true,title:'A Bloom Beyond Providence',thaiTitle:'	บุปผาไกลโพ้นพรหมลิขิต',
   flowers:['Foxglove','Lilac','Snowdrop'],method:'Distillation',liquid:['#fff3cf','#a67c1e'],
-  traits:[T('Transgression','การฝ่าฝืนกฎของธรรมชาติ'),T('Wonder','ความมหัศจรรย์ที่อธิบายไม่ได้'),T('Secrecy','ความลับที่ขอร้องให้เก็บไว้')]}
+  traits:[T('Transgression','การฝ่าฝืนกฎ'),T('Wonder','ความมหัศจรรย์'),T('Secrecy','ความลับอันเร้นลึก')]}
 ];
 
 /* =========================================================
