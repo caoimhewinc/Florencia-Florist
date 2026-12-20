@@ -2289,7 +2289,7 @@ init();
     g.globalAlpha=1;
     if(has&&on&&!calm&&Math.random()<.18) spawn(px,py,1);
     tilt+=(Math.max(-14,Math.min(14,vx*.6))-tilt)*.15; vx*=.8;
-    q.style.transform='translate3d('+(px-2)+'px,'+(py-38)+'px,0) rotate('+tilt+'deg) scale('+(hot?1.12:1)+')';
+    q.style.transform='translate3d('+(px-2)+'px,'+(py-38)+'px,0) rotate('+(tilt+80)+'deg) scale('+(hot?1.12:1)+')';
     if(P.length||(has&&on)) requestAnimationFrame(frame); else run=false;
   }
   function editable(t){ return t&&t.closest&&t.closest('input,textarea,[contenteditable="true"],.ed'); }
