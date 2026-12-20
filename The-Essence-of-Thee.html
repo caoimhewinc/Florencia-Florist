@@ -1155,10 +1155,10 @@ const THAI_OF = Object.fromEntries(FLOWERS.map(f=>[f.en,f.th]));
 
 /* วิธีสกัด: ชื่อไทย · ลักษณะ · คำอธิบาย */
 const METHODS = {
-  'Distillation':{th:'การกลั่น',mood:'Pure · Volatile',note:'ให้ความร้อนอ่อน ๆ จนเหลือเพียงแก่นสำคัญที่ใสที่สุด'},
-  'Maceration':{th:'การแช่สกัด',mood:'Slow · Immersive',note:'แช่วัตถุดิบไว้ในตัวกลางเป็นเวลานาน เพื่อค่อย ๆ ดึงสารสกัดออกมา'},
-  'Infusion':{th:'การชงสกัด',mood:'Gentle · Floral',note:'แช่วัตถุดิบในตัวกลางช่วงเวลาสั้นกว่า เพื่อดึงสารสกัดออกมาอย่างอ่อนโยน'},
-  'Enfleurage':{th:'การซับกลิ่น',mood:'Delicate · Lingering',note:'ใช้ไขมันดูดซับกลิ่นจากดอกไม้ทีละน้อย จนได้กลิ่นที่เข้มข้น'}
+  'Distillation':{th:'การกลั่น',note:'ให้ความร้อนอ่อน ๆ จนเหลือเพียงแก่นสำคัญที่ใสที่สุด'},
+  'Maceration':{th:'การแช่หมัก',note:'แช่วัตถุดิบไว้ในตัวกลางเป็นเวลานาน เพื่อค่อย ๆ ดึงสารสกัดออกมา'},
+  'Infusion':{th:'การชงสกัด',note:'แช่วัตถุดิบในตัวกลางช่วงเวลาสั้นกว่า เพื่อดึงสารสกัดออกมาอย่างอ่อนโยน'},
+  'Enfleurage':{th:'การซับกลิ่น',note:'ใช้ไขมันดูดซับกลิ่นจากดอกไม้ทีละน้อย จนได้กลิ่นที่เข้มข้น'}
 };
 
 const METHOD_CODE = {Distillation:'DST',Maceration:'MAC',Infusion:'INF',Enfleurage:'ENF'};
@@ -1316,8 +1316,6 @@ function refreshGarden(){
   const n=gSel.flowers.length;
   $('flowerCount').textContent = n===3 ? 'ครบ 3 ชนิดแล้ว' : `เลือกแล้ว ${n} / 3 ชนิด`;
   $('btnBegin').disabled = !(n===3 && gSel.method);
-  /* ความหมายของดอกไม้ที่เลือก */
-  $('flowerMean').innerHTML=gSel.flowers.map(k=>FLOWERS.find(f=>f.en===k)).filter(Boolean).map(f=>`<li><b>${f.en} · ${f.core} <small>${f.coreTh}</small></b>${f.line}</li>`).join('');
 }
 
 /* Selection → nearest of the 12 records (deterministic) */
