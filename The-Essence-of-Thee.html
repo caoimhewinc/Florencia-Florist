@@ -869,7 +869,7 @@ body:has(#garden.active){padding:0}
   #result .paper-wrap{grid-column:1;grid-row:1 / span 4}
   #result .sign-panel{grid-column:2;grid-row:1;margin-top:0}
   #result .sign-panel.tint-panel{grid-row:2;margin-top:16px}
-  #result .actions{grid-column:2;grid-row:3;align-self:end;margin:20px 0 0}
+  #result .actions{grid-column:2;grid-row:3;align-self:start;margin:16px 0 0}
   #result .hint{grid-column:2;grid-row:4;margin:12px 6px 0}
 }
 </style>
@@ -1145,7 +1145,7 @@ body:has(#garden.active){padding:0}
     <nav class="actions" aria-label="Record actions">
       <button id="btnImage" class="btn primary wide" type="button"><b>SAVE AS IMAGE</b><small>บันทึกรูปภาพ</small></button>
       <div class="actions-sub">
-        <button id="btnGarden" class="btn quiet" type="button"><b>BACK TO LABARATORY</b></button>
+      <button id="btnGarden" class="btn quiet" type="button" style="grid-column:1/-1;width:100%"><b>BACK TO LABORATORY</b></button>
       </div>
     </nav>
 
