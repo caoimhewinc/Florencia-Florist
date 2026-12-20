@@ -1614,7 +1614,20 @@ async function saveImage(){
     if(window.__fonts) await window.__fonts.ready;
     if(document.fonts&&document.fonts.load){ try{ await Promise.race([document.fonts.load(`24px '${sigFontNow()}'`,sigNameNow()),new Promise(q=>setTimeout(q,4000))]); }catch(e){} await document.fonts.ready; }
     await new Promise(r=>setTimeout(r,60));
-    const cv=await drawSheet(paper,Math.min(4,Math.max(2,1080/paper.getBoundingClientRect().width)));
+    /* ขนาดรูป 9:16 = 1080×1920 ขยายกระดาษให้พอดีสัดส่วนชั่วคราว แล้วคืนค่าเดิม */
+    const OUT_W=1080, OUT_H=1920, keepCss=paper.style.cssText, ref=$('f-recno'), heads=[...paper.querySelectorAll('header p')]; let cv;
+    try{
+      paper.classList.add('exporting','flat'); ref.style.display='block';
+      const size=()=>paper.getBoundingClientRect(); let w=Math.min(420,Math.round(size().width));
+      paper.style.boxSizing='border-box'; paper.style.maxWidth='none'; paper.style.width=w+'px';
+      const side=Math.min(25,parseFloat(getComputedStyle(paper).paddingLeft))+'px'; paper.style.paddingLeft=paper.style.paddingRight=side;
+      heads.forEach(e=>{ for(let z=parseFloat(getComputedStyle(e).fontSize);e.scrollWidth>e.clientWidth&&z>6;){ z-=.25; e.style.fontSize=z+'px'; } });
+      while((size().height>w*OUT_H/OUT_W||paper.scrollWidth>paper.clientWidth+1)&&w<900){ w+=2; paper.style.width=w+'px'; }
+      const gap=Math.max(0,w*OUT_H/OUT_W-size().height), cs=getComputedStyle(paper);
+      paper.style.paddingTop=parseFloat(cs.paddingTop)+gap/2+'px'; paper.style.paddingBottom=parseFloat(cs.paddingBottom)+gap/2+'px';
+      paper.style.height=w*OUT_H/OUT_W+'px'; paper.classList.remove('flat');
+      cv=await drawSheet(paper,OUT_W/w);
+    }finally{ paper.style.cssText=keepCss; ref.style.display=''; heads.forEach(e=>e.style.fontSize=''); paper.classList.remove('flat'); }
     const blob=await new Promise(res=>cv.toBlob(res,'image/png')); if(!blob) throw new Error('toBlob');
     viewerBlob=blob;
     const no=(ensureSku(curRec())||curResult().recordNo).replace(/[^\w-]+/g,'') || 'record';
