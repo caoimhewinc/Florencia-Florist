@@ -1,5 +1,28 @@
 <!DOCTYPE html>
 <html lang="th">
+  <style id="chat-popup">
+/* ---------- แชต: ป็อปอัปตัวเลือก + ช่องพิมพ์ ---------- */
+.chat-bar{flex:none;position:relative;z-index:2;display:flex;gap:8px;align-items:center;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(201,171,116,.18);background:rgba(18,13,16,.55)}
+.chat-bar input{flex:1;min-width:0;height:46px;padding:0 16px;border-radius:23px;border:1px solid rgba(201,171,116,.45);background:rgba(243,233,208,.1);color:#f6e8c4;font-family:var(--serif-th);font-size:16px}
+.chat-bar input::placeholder{color:#a08a63}
+.cb-send{flex:none;height:46px;padding:0 20px;border:0;border-radius:23px;background:#7f2f3d;color:#f6e8c4;font-family:var(--serif-th);font-size:15px;cursor:pointer;transition:opacity .2s}
+.cb-send:disabled{opacity:.4;cursor:default}
+.cb-more{flex:none;position:relative;width:46px;height:46px;padding:0;border-radius:50%;border:1px solid rgba(217,189,130,.55);background:rgba(127,47,61,.28);color:#f3e3be;font-size:20px;line-height:1;cursor:pointer}
+.cb-more[hidden]{display:none}
+.cb-more::after{content:"";position:absolute;right:1px;top:1px;width:11px;height:11px;border-radius:50%;background:#e2b45a;border:2px solid #1d1418}
+.cb-more[aria-expanded="true"]::after{display:none}
+.chat-bar :focus-visible{outline:2px solid var(--gold-l);outline-offset:2px}
+.cb-pop{position:absolute;left:14px;right:14px;bottom:calc(100% + 12px);max-width:540px;margin:0 auto;padding:14px;border-radius:8px;color:#3b2a20;background:linear-gradient(#f4ead1,#e6d6b0);box-shadow:inset 0 0 0 5px #f1e6ca,inset 0 0 0 6px rgba(139,111,51,.55),0 14px 34px rgba(0,0,0,.55);animation:cbPop .28s cubic-bezier(.2,.9,.3,1.15) both}
+.cb-pop[hidden]{display:none}
+@keyframes cbPop{from{opacity:0;transform:translateY(16px) scale(.96)}}
+.cb-top{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;padding-left:8px;font-family:var(--serif-th);font-size:14px;color:#7f2f3d}
+.cb-x{width:40px;height:40px;margin:-6px -4px -6px 0;border:0;background:none;color:#7f2f3d;font-size:22px;line-height:1;cursor:pointer}
+.cb-o{display:block;width:100%;min-height:46px;padding:9px 14px;border:1px solid rgba(123,90,52,.5);border-radius:5px;background:rgba(255,250,235,.6);color:#3b2a20;font-family:var(--serif-th);font-size:15px;line-height:1.5;text-align:left;cursor:pointer}
+.cb-o+.cb-o{margin-top:8px}
+.cb-o:hover,.cb-o:active{background:#7f2f3d;border-color:#7f2f3d;color:#f8ebcb}
+.cb-pop :focus-visible{outline-color:#7f2f3d}
+@media (prefers-reduced-motion:reduce){.cb-pop{animation:none}}
+</style>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -884,7 +907,12 @@ body:has(#garden.active){padding:0}
     <button type="button" id="chatSkip" class="chat-skip">ข้าม · Skip</button>
   </div>
   <div id="chatBody" class="chat-body" aria-live="polite"><div class="chat-day">Today</div></div>
-  <div id="chatAsk" class="chat-ask"></div>
+  <div id="chatAsk" class="chat-bar">
+    <div id="cbPop" class="cb-pop" role="group" aria-label="ตัวเลือกคำตอบ" hidden></div>
+    <button type="button" id="cbMore" class="cb-more" aria-label="เปิดตัวเลือกคำตอบ" aria-expanded="false" hidden>❀</button>
+    <input type="text" id="cbText" maxlength="160" placeholder="พิมพ์ข้อความ…" aria-label="พิมพ์ข้อความถึงควีวาห์" autocomplete="off" enterkeyhint="send">
+    <button type="button" id="cbSend" class="cb-send" disabled>ส่ง</button>
+  </div>
 </div>
 
 <div id="doorway" class="doorway" role="group" aria-label="หน้าร้าน Florencia Florist's">
@@ -2001,6 +2029,87 @@ init();
     no.addEventListener('click',function(){ closeAsk(); add('msg me','ขอไม่บอกแล้วกัน'); says(["อืม... ชื่อเป็นสิ่งที่เจ้าของมีสิทธิ์เก็บรักษาไว้ เช่นนั้นข้าจะเรียกท่านว่า 'ท่าน' ไปก่อนแล้วกันค่ะ"],next); });
     fm.append(inp,ok); ask.append(fm,no); openAsk();
   }
+  /* ---- คำตอบตอนผู้เล่นพิมพ์เอง แก้คำพูดได้ตรงนี้ ----
+     [คำที่มองหา คั่นด้วย | , สิ่งที่เธอตอบ]  เจอแถวบนก่อนใช้แถวนั้นก่อน */
+  var TALK=[
+    [/อยากตาย|ฆ่าตัวตาย|ไม่อยากมีชีวิต|ทำร้ายตัวเอง/,'ท่านคะ วางเรื่องดอกไม้ไว้ก่อนเถอะค่ะ หากท่านรู้สึกเช่นนั้นจริง ๆ โปรดบอกคนใกล้ตัวที่ท่านไว้ใจ หรือโทรสายด่วนสุขภาพจิต 1323 นะคะ ท่านไม่จำเป็นต้องแบกไว้ลำพัง'],
+    [/แมว|เหมียว/,'เจ้าแมวดำน่ะหรือคะ? มันไปมาตามใจเสมอ ข้าเพียงแต่เปิดหน้าต่างทิ้งไว้ให้เท่านั้นเองค่ะ'],
+    [/อันตราย|ปลอดภัย|กลัว|ระเบิด|ผิดกฎหมาย/,'ไม่ต้องกังวลไปค่ะ หากมีสิ่งใดไม่ควรแตะ ข้าจะบอกท่านก่อนเสมอ'],
+    [/ค่าจ้าง|เงิน|ราคา|เท่าไหร่|เท่าไร/,'เรื่องค่าตอบแทน ข้าไม่เคยละเลยค่ะ ใบบันทึกที่มีชื่อท่านจะเป็นหลักฐานเอง'],
+    [/(ท่าน|เธอ|คุณ|เจ้า).{0,6}(ชื่ออะไร|คือใคร|เป็นใคร)/,'ข้าชื่อ Caoimhe Winchester เป็นผู้ดูแลร้านดอกไม้แห่งนี้ค่ะ'],
+    [/เหนื่อย|เศร้า|เครียด|เหงา|ร้องไห้|ท้อ/,'เช่นนั้นพักสักครู่เถอะค่ะ ดอกไม้ไม่เคยเร่งรัดใคร และข้าก็เช่นกัน'],
+    [/ดอกไม้|ช่อ|กุหลาบ|ลาเวนเดอร์|มะลิ|พีโอนี/,'ดอกไม้แต่ละชนิดมีเรื่องที่มันอยากเล่าค่ะ อีกประเดี๋ยวท่านจะได้เลือกด้วยมือของท่านเอง'],
+    [/รัก(?!ษ)|สวย|คิดถึง|จีบ|แฟน|แต่งงาน/,'ท่านพูดเช่นนี้กับเจ้าของร้านทุกแห่งหรือเปล่าคะ? ข้าจะจดไว้ในสมุดก็แล้วกัน แต่ยังไม่รับรองว่าจะเชื่อ'],
+    [/ขอบคุณ|ขอบใจ/,'ด้วยความยินดีค่ะ ท่านช่างมีมารยาทดีนะคะ'],
+    [/ขอโทษ|ขออภัย/,'ไม่มีสิ่งใดให้ต้องขออภัยเลยค่ะ'],
+    [/ไม่(ว่าง|เอา|ช่วย|อยาก|ทำ|ไป|สนใจ)|ปฏิเสธ/,'ข้าไม่บังคับหรอกค่ะ แต่อย่างน้อยก็ฟังข้าให้จบก่อนนะคะ'],
+    [/สวัสดี|หวัดดี|ดีค่ะ|ดีครับ|hello|^hi\b/i,'สวัสดีค่ะ ยินดีที่ได้พบท่าน'],
+    [/55|ฮ่า|haha/i,'ดูเหมือนข้าจะทำให้ท่านหัวเราะได้ นับว่าเป็นวันที่ดีค่ะ'],
+    [/ช่วย|ตกลง|โอเค|^ok|ยินดี|ได้(สิ|เลย|ค่ะ|ครับ|$)/i,'ข้าขอรับน้ำใจนั้นไว้นะคะ'],
+    [/\?|ไหม|มั้ย|หรือ|อะไร|ทำไม|ยังไง|อย่างไร|ที่ไหน|เมื่อไ/,'เป็นคำถามที่ดีค่ะ แต่ข้าคิดว่าท่านควรได้พบคำตอบนั้นด้วยตัวเองมากกว่า']
+  ];
+  /* ไม่เจอคำไหนเลย: ใช้ประโยคตามลำดับคำถามที่เธอถาม ตัวท้าย ๆ ใช้ตอนซองจดหมายมาแล้ว */
+  var ELSE=['เช่นนั้นเองหรือคะ ข้าชอบคนที่พูดด้วยคำของตัวเองค่ะ','ข้าจะถือว่าท่านตอบรับแล้วนะคะ','ข้าจะจำคำของท่านไว้ค่ะ ส่วนเจ้าแมวคงจำได้ดีกว่าข้า'];
+  var LATE=['ข้ารับฟังอยู่ค่ะ แต่จดหมายฉบับนั้นก็รอท่านอยู่เช่นกันนะคะ','เก็บไว้เล่าให้ข้าฟังในร้านดีไหมคะ','ข้าจดไว้แล้วค่ะ เมื่อท่านพร้อม จดหมายอยู่ตรงนั้นนะคะ'];
+
+  var pop=document.getElementById('cbPop'), more=document.getElementById('cbMore'), box=document.getElementById('cbText'), go=document.getElementById('cbSend');
+  var turn=null, busy=false, step=0, late=0;   /* turn = ฟังก์ชันที่รับข้อความในตานี้ */
+  function waiting(){ return body.querySelector('.chat-hint'); }   /* ซองหรือการ์ดรอให้แตะอยู่ */
+  function ready(){ go.disabled=gone||busy||!(turn||waiting())||!box.value.trim(); }
+  function showPop(on){
+    pop.hidden=!on; more.setAttribute('aria-expanded',String(on));
+    body.style.paddingBottom=on?pop.offsetHeight+34+'px':''; toEnd(); if(on) later(toEnd,60);
+  }
+  function closeAsk(){ turn=null; showPop(false); more.hidden=true; pop.textContent=''; box.placeholder='พิมพ์ข้อความ…'; box.maxLength=160; ready(); }
+  function openAsk(title,items,onText){
+    pop.innerHTML='<div class="cb-top"><span></span><button type="button" class="cb-x" aria-label="ปิดตัวเลือก">×</button></div>';
+    pop.querySelector('span').textContent=title;
+    pop.querySelector('.cb-x').addEventListener('click',function(){ showPop(false); });
+    items.forEach(function(it){
+      var b=document.createElement('button'); b.type='button'; b.className='cb-o'; b.textContent=it[0];
+      b.addEventListener('click',function(){ if(gone||!turn) return; closeAsk(); add('msg me',it[0]); it[1](); }); pop.appendChild(b);
+    });
+    turn=onText; more.hidden=false; showPop(document.activeElement!==box||!box.value); ready();
+  }
+  function val(x){ return typeof x==='function'?x():x; }
+  function bare(s){ return s.toLowerCase().replace(/[\s?!.,()"'…ๆ]/g,''); }
+  function talk(v){ for(var i=0;i<TALK.length;i++) if(TALK[i][0].test(v)) return TALK[i][1]; return ''; }
+  /* ตัวเลือกคำตอบ: [สิ่งที่ผู้เล่นพูด, สิ่งที่เธอตอบ] */
+  function choose(opts,next){
+    if(gone) return; var n=step++;
+    openAsk('เลือกคำตอบ หรือพิมพ์เองก็ได้',opts.map(function(o){ return [o[0],function(){ says([val(o[1])],next); }]; }),function(v){
+      var t=bare(v), hit=opts.filter(function(o){ var k=bare(o[0]); return t.length>3&&(k.indexOf(t)>=0||t.indexOf(k)>=0); })[0];
+      says([hit?val(hit[1]):talk(v)||ELSE[n%ELSE.length]],next);
+    });
+  }
+  var name='';
+  function askName(next){
+    if(gone) return;
+    openAsk('พิมพ์ชื่อของท่านในช่องด้านล่าง',[['ขอไม่บอกแล้วกัน',function(){ box.value=''; says(["อืม... ชื่อเป็นสิ่งที่เจ้าของมีสิทธิ์เก็บรักษาไว้ เช่นนั้นข้าจะเรียกท่านว่า 'ท่าน' ไปก่อนแล้วกันค่ะ"],next); }]],function(v){
+      v=v.slice(0,24); name=v; window.__guest=v; if(window.__shopName) window.__shopName.set(v);
+      says([v+'... เป็นชื่อที่น่าจดจำดีนะคะ ข้าจะบันทึกไว้ในสมุดของข้า หวังว่าท่านจะไม่ถือสาหากข้าเขียนด้วยลายมือที่อ่านยากสักหน่อย—'],next);
+    });
+    box.placeholder='พิมพ์ชื่อของท่าน'; box.maxLength=24;
+    if(!box.value&&window.__shopName) box.value=window.__shopName.get()||''; ready();
+  }
+  /* คุยเล่นตอนซองหรือการ์ดรออยู่: ข้อความแทรกเหนือซอง เนื้อเรื่องไม่เดินต่อ */
+  function chatLate(v){
+    var at=body.querySelector('.env,.invite'), m=add('msg me',v); if(at) body.insertBefore(m,at);
+    busy=true; ready(); var t=typing(); if(at&&at.parentNode===body) body.insertBefore(t,at); toEnd();
+    var r=talk(v)||LATE[late++%LATE.length];
+    later(function(){ st.textContent=online; t.className='msg'; t.textContent=r; busy=false; ready(); toEnd(); },650+Math.min(r.length*16,1100));
+  }
+  function send(){
+    var v=box.value.replace(/\s+/g,' ').trim(); ready(); if(go.disabled) return;
+    box.value=''; var f=turn;
+    if(f){ closeAsk(); add('msg me',v); f(v); box.blur(); } else chatLate(v);
+    ready();
+  }
+  go.addEventListener('click',send); box.addEventListener('input',ready);
+  box.addEventListener('keydown',function(e){ if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){ e.preventDefault(); send(); } });
+  box.addEventListener('focus',function(){ if(!pop.hidden) showPop(false); });
+  more.addEventListener('click',function(){ showPop(pop.hidden); });
+  new MutationObserver(ready).observe(body,{childList:true});
   var CAT='<svg viewBox="0 0 220 176" role="img" aria-label="รูปแมวดำนั่งอยู่ริมหน้าต่างร้าน"><defs><radialGradient id="cpW" cx="50%" cy="60%" r="75%"><stop offset="0" stop-color="#ffe6ad"/><stop offset=".6" stop-color="#f0b050"/><stop offset="1" stop-color="#8a5a24"/></radialGradient></defs>'+
     '<rect width="220" height="176" fill="#3d2c26"/><path d="M0 22H220M0 48H220M0 74H220M0 100H220M0 126H220M0 152H220M20 0V22M190 0V22M8 22V48M206 22V48M22 48V74M196 48V74M8 74V100M210 74V100M20 100V126M198 100V126M60 152V176M120 152V176M176 152V176" stroke="#2a1c18" stroke-width="2"/>'+
     '<path d="M38 136V66Q38 12 110 12Q182 12 182 66V136Z" fill="url(#cpW)" stroke="#2a1a10" stroke-width="6"/><path d="M110 14V136M40 74H180" stroke="#2a1a10" stroke-width="3"/>'+
