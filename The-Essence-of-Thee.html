@@ -1138,7 +1138,7 @@ body:has(#garden.active){padding:0}
 
     <section class="sign-panel tint-panel" aria-label="เลือกสีน้ำยาในขวด">
       <h3>Tint the Essence<em>สีน้ำยาจากการสกัดดอกไม้</em></h3>
-      <div class="tp-line"><div id="lpRow" class="tp-row" role="radiogroup" aria-label="สีจากระเบียน 12 ใบ"></div><button type="button" id="lpCustomToggle" class="tp-own" aria-haspopup="dialog" aria-expanded="false"><i></i>เลือกเอง</button></div>
+      <div class="tp-line"><div id="lpRow" class="tp-row" role="radiogroup" aria-label="สีจากระเบียน 12 ใบ"></div><button type="button" id="lpCustomToggle" class="tp-own" aria-haspopup="dialog" aria-expanded="false"><i></i>เลือกสีผลการสกัดเอง</button></div>
       <p id="lpCap" class="tp-cap" aria-live="polite"></p>
     </section>
 
@@ -1161,10 +1161,10 @@ body:has(#garden.active){padding:0}
 <footer class="note-cta">
   <div class="note-cta-card paper-tex">
     <p class="nc-k">A Note to Florencia</p>
-    <p class="nc-th">อยากกระซิบอะไรกับฟลอเรนเซียมั้ย</p>
-    <p class="nc-body">ชม ตำหนิ ความลับ หรือแค่ทักทายเฉย ๆ ส่งมาแบบไม่ระบุตัวตนได้เลยค่ะ</p>
+    <p class="nc-th">มีถ้อยคำใดที่ท่านอยากฝากถึงร้านฟลอเรนเซียหรือไม่คะ?</p>
+    <p class="nc-body">คำชื่นชม ข้อติติง หรือเพียงคำทักทาย<br>ทางร้านยินดีรับฟังทุกข้อความ โดยไม่จำเป็นต้องเปิดเผยตัวตน</p>
     <a class="btn primary" href="https://ngl.link/caoimhewinc" target="_blank" rel="noopener noreferrer">
-      <b>SEND A MESSAGE</b><small>ลิงก์ NGL — ข้อความนิรนาม</small>
+      <b>LEAVE A MISSIVE</b><small>Anonymous Correspondence</small>
     </a>
   </div>
 </footer>
@@ -1593,7 +1593,7 @@ function syncLiquidPicker(){
   const c=curRec().liquidColor||'', own=c[0]==='#', m=/^r:(\d+)$/.exec(c), k=own?-1:m?+m[1]:state.resultIdx;
   document.querySelectorAll('#lpRow .tp-c[data-i]').forEach(b=>b.setAttribute('aria-checked',String(+b.dataset.i===k)));
   const w=$('lpCustomToggle'); w.classList.toggle('sel',own); 
-  const R=RESULTS[k]; $('lpCap').textContent=own?'สีที่เลือกเอง '+c.toUpperCase():k===state.resultIdx?`สีเดิมของใบนี้ · ${R.recordNo}`:`${R.recordNo} · ${R.title}`;
+  const R=RESULTS[k]; $('lpCap').textContent=own?'สีน้ำยาที่เลือกเอง '+c.toUpperCase():k===state.resultIdx?`สีน้ำยาจากการสกัดครั้งนี้ · ${R.recordNo}`:`${R.recordNo} · ${R.title}`;
   if(own){ if(!wheelLive&&document.activeElement!==$('lpHexInput')) hsv=hsv2hex(hsv[0],hsv[1],hsv[2])===c?hsv:hex2hsv(c); drawWheel(); if(document.activeElement!==$('lpHexInput')) $('lpHexInput').value=c.toUpperCase(); }
 }
 
