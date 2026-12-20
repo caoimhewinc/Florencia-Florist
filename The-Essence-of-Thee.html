@@ -1145,7 +1145,7 @@ body:has(#garden.active){padding:0}
     <nav class="actions" aria-label="Record actions">
       <button id="btnImage" class="btn primary wide" type="button"><b>SAVE AS IMAGE</b><small>บันทึกรูปภาพ</small></button>
       <div class="actions-sub">
-        <button id="btnGarden" class="btn quiet" type="button"><b>BACK TO LABATORY</b></button>
+        <button id="btnGarden" class="btn quiet" type="button"><b>BACK TO LABARATORY</b></button>
       </div>
     </nav>
 
@@ -1471,7 +1471,7 @@ function refreshGarden(){
   const n=gSel.flowers.length;
   $('flowerCount').textContent = n===3 ? 'ครบ 3 ชนิดแล้ว' : `เลือกแล้ว ${n} / 3 ชนิด`;
   $('btnBegin').disabled = !(n===3 && gSel.method);
-  $('btnLast').hidden = !state.hasResult;
+  if($('btnLast')) $('btnLast').hidden = !state.hasResult;
 }
 
 /* Selection → nearest of the 12 records (deterministic) */
@@ -1891,15 +1891,15 @@ function init(){
 
   // buttons
   $('btnBegin').addEventListener('click',()=>{ if(gSel.flowers.length===3 && gSel.method) startExtraction(gSel); });
-  $('btnLast').addEventListener('click',()=>showResult('full'));
-  $('btnSave').addEventListener('click',()=>{ commitActive(); save(); toast('บันทึกใบผลการสกัดไว้ในเครื่องนี้แล้ว'); });
+  $('btnLast')?.addEventListener('click',()=>showResult('full'));
+  $('btnSave')?.addEventListener('click',()=>{ commitActive(); save(); toast('บันทึกใบผลการสกัดไว้ในเครื่องนี้แล้ว'); });
   $('btnImage').addEventListener('click',()=>saveImage());
   $('btnGarden').addEventListener('click',()=>{
     commitActive();
     if(validSel(state.selection)) gSel={flowers:state.selection.flowers.slice(),method:state.selection.method};
     refreshGarden(); show('garden');
   });
-  $('btnAgain').addEventListener('click',()=>{
+  $('btnAgain')?.addEventListener('click',()=>{
     commitActive();
     let sel,idx,tries=0;
     do{ sel=randomSelection(); idx=matchResult(sel); tries++; }while(idx===state.resultIdx && tries<6);
