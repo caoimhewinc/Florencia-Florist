@@ -1117,34 +1117,28 @@ body:has(#garden.active){padding:0}
     </div>
 
     <section class="sign-panel" aria-label="ลงชื่อบนใบบันทึก">
-      <h3>Sign the Record<em>ลงชื่อบนใบก่อนบันทึกรูป</em></h3>
+      <h3>Sign the Record<em>กรุณาลงชื่อของท่านบนกระดาษรับรองการทดลองก่อนบันทึกภาพ</em></h3>
       <div class="sp-in"><label class="sp-l" for="spName">ชื่อ</label><input id="spName" type="text" maxlength="28" placeholder="พิมพ์ชื่อของท่าน" autocomplete="off" enterkeyhint="done"></div>
-      <p class="sp-l" id="spFontL">ลายเซ็น <small>ปัดดูแบบอื่น</small></p>
+      <p class="sp-l" id="spFontL">ฟอนต์ลายเซ็น<small>ปัดดูแบบอื่น</small></p>
       <div id="spFonts" class="sp-row" role="radiogroup" aria-labelledby="spFontL"></div>
-      <div class="sp-size"><label class="sp-l" for="spSize">ขนาด <small id="spPct">100%</small></label>
+      <div class="sp-size"><label class="sp-l" for="spSize">ขนาดฟอนต์<small id="spPct">100%</small></label>
         <div class="sp-sl"><span aria-hidden="true">A</span><input id="spSize" type="range" min="60" max="200" step="5" value="100"><span aria-hidden="true">A</span></div></div>
     </section>
 
     <section class="sign-panel tint-panel" aria-label="เลือกสีน้ำยาในขวด">
-      <h3>Tint the Essence<em>สีน้ำยาในขวด</em></h3>
+      <h3>Tint the Essence<em>สีน้ำยาจากการสกัด</em></h3>
       <div class="tp-line"><div id="lpRow" class="tp-row" role="radiogroup" aria-label="สีจากระเบียน 12 ใบ"></div><button type="button" id="lpCustomToggle" class="tp-own" aria-haspopup="dialog" aria-expanded="false"><i></i>เลือกเอง</button></div>
       <p id="lpCap" class="tp-cap" aria-live="polite"></p>
     </section>
 
     <nav class="actions" aria-label="Record actions">
       <button id="btnImage" class="btn primary wide" type="button"><b>SAVE AS IMAGE</b><small>บันทึกเป็นรูปภาพ</small></button>
-      <button id="btnAgain" class="btn secondary wide" type="button"><b>EXTRACT AGAIN</b><small>สกัดใหม่อีกครั้ง</small></button>
       <div class="actions-sub">
         <button id="btnSave" class="btn quiet" type="button"><b>SAVE RECORD</b></button>
         <button id="btnGarden" class="btn quiet" type="button"><b>BACK TO GARDEN</b></button>
       </div>
     </nav>
     <p class="hint">ชื่อและลายเซ็นถูกเก็บไว้ในเครื่องนี้อัตโนมัติ<br>รีเฟรชหน้าแล้วยังอยู่</p>
-
-    <section class="index-panel" aria-label="Record index">
-      <h3>Record Index <em>ทะเบียนบันทึกทั้ง 12 แบบ — แตะเพื่อสลับดู</em></h3>
-      <div id="indexGrid" class="index-grid"></div>
-      <p id="indexCaption" class="index-cap"></p>
     </section>
   </div>
 </section>
@@ -1195,8 +1189,8 @@ body:has(#garden.active){padding:0}
    CONFIG
    ========================================================= */
 const STORE_KEY = 'wildflowerHouse.extractionRecord.v1';
-const DEFAULT_EXPERIMENTER = 'Kwida';           // เปลี่ยนชื่อเริ่มต้นได้ตรงนี้
-const DEFAULT_SIG_FONT='Square Peg';
+const DEFAULT_EXPERIMENTER = 'กรุณาลงชื่อของท่าน';           // เปลี่ยนชื่อเริ่มต้นได้ตรงนี้
+const DEFAULT_SIG_FONT='Qwitcher Grypen';
 
 /* =========================================================
    DATA
@@ -1449,7 +1443,7 @@ function toggleFlower(en,btn){
   else if(gSel.flowers.length<3){ gSel.flowers.push(en); }
   else{
     btn.classList.remove('nudge'); void btn.offsetWidth; btn.classList.add('nudge');
-    toast('เลือกได้ 3 ชนิดเท่านั้น — แตะดอกที่เลือกไว้อีกครั้งเพื่อยกเลิกก่อน');
+    toast('เลือกได้ 3 ชนิดเท่านั้น — แตะดอกที่เลือกไว้อีกครั้งเพื่อยกเลิก');
     return;
   }
   refreshGarden();
